@@ -109,20 +109,68 @@
     if (['base', 'arbitrum', 'optimism', 'polygon', 'bsc', 'binance', 'linea', 'scroll', 'zksync', 'mode', 'blast'].indexOf(c) >= 0) return 'about $0.50 of gas';
     return 'about $2 of gas';
   }
-  function actionFor(p, capital, chain) {
+  function kindFor(p) {
     var c = (p.category || '').toLowerCase();
+    if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0) return 'lend';
+    if (c.indexOf('dex') >= 0 || c.indexOf('leveraged farm') >= 0) return 'dex';
+    if (c.indexOf('perpetual') >= 0 || c.indexOf('derivative') >= 0) return 'perp';
+    if (c.indexOf('prediction') >= 0) return 'prediction';
+    if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0) return 'curator';
+    if (c.indexOf('stable') >= 0) return 'stable';
+    if (c.indexOf('rwa') >= 0) return 'rwa';
+    if (c.indexOf('insurance') >= 0) return 'insurance';
+    if (c.indexOf('yield') >= 0) return 'yield';
+    if (c.indexOf('liquid') >= 0) return 'liquid';
+    if (c.indexOf('bridge') >= 0) return 'bridge';
+    if (c.indexOf('basis') >= 0) return 'basis';
+    if (c.indexOf('staking') >= 0) return 'staking';
+    if (c.indexOf('chain') >= 0) return 'chain';
+    if (c.indexOf('payments') >= 0) return 'payments';
+    if (c.indexOf('card') >= 0) return 'card';
+    if (c.indexOf('otc') >= 0) return 'otc';
+    if (c.indexOf('governance') >= 0) return 'governance';
+    if (c.indexOf('btc') >= 0) return 'btc';
+    if (c.indexOf('cedefi') >= 0) return 'cedefi';
+    if (c.indexOf('farm') >= 0) return 'farm';
+    return 'other';
+  }
+  function gasTokenFor(chain) {
+    var c = (chain || '').toLowerCase();
+    if (['ethereum', 'base', 'arbitrum', 'optimism', 'linea', 'scroll', 'zksync', 'zksync era', 'mode', 'blast', 'mantle', 'morph', 'ink', 'world chain', 'tempo', 'rise', 'fluent', 'strato'].indexOf(c) >= 0) return 'ETH';
+    if (c === 'solana') return 'SOL';
+    if (c === 'binance' || c === 'bsc') return 'BNB';
+    if (c === 'polygon') return 'MATIC';
+    if (c === 'avalanche') return 'AVAX';
+    if (c === 'sui') return 'SUI';
+    if (c === 'aptos') return 'APT';
+    if (c === 'tron') return 'TRX';
+    if (c === 'bitcoin') return 'BTC';
+    return null;
+  }
+  function actionFor(p, capital, chain) {
+    var kind = kindFor(p);
     var name = p.name;
-    if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0) return 'Supply $' + capital + ' of USDC to ' + name + ' on ' + chain + ' and keep the position open.';
-    if (c.indexOf('dex') >= 0 || c.indexOf('leveraged farm') >= 0) return 'Provide $' + capital + ' of liquidity to ' + name + "'s main pool on " + chain + ' and keep the position open.';
-    if (c.indexOf('perpetual') >= 0 || c.indexOf('derivative') >= 0) return 'Deposit $' + capital + ' of USDC as margin on ' + name + ' and open one small hedge.';
-    if (c.indexOf('prediction') >= 0) return 'Fund $' + capital + ' and place one market position on ' + name + '.';
-    if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0) return 'Deposit $' + capital + ' into a ' + name + ' vault on ' + chain + ' and keep the shares.';
-    if (c.indexOf('stable') >= 0) return 'Mint or deposit $' + capital + ' of the stable asset through ' + name + ' on ' + chain + '.';
-    if (c.indexOf('rwa') >= 0) return "Mint $" + capital + " of the protocol's yield asset on " + chain + ' and hold it.';
-    if (c.indexOf('insurance') >= 0) return 'Buy $' + capital + ' of cover from ' + name + ' on ' + chain + ' and keep the policy.';
-    if (c.indexOf('yield') >= 0) return 'Deposit $' + capital + ' of USDC into ' + name + "'s highest-TVL vault on " + chain + ' and keep the shares.';
-    if (c.indexOf('liquid') >= 0) return 'Deposit $' + capital + ' of the staking asset through ' + name + ' on ' + chain + ' and keep the receipt token.';
-    if (c.indexOf('bridge') >= 0) return 'Bridge $' + capital + ' of USDC to ' + chain + ' through ' + name + ' and use the bridged funds in its app.';
+    if (kind === 'lend') return 'Supply $' + capital + ' of USDC to ' + name + ' on ' + chain + ' and keep the position open.';
+    if (kind === 'dex') return 'Provide $' + capital + ' of liquidity to ' + name + "'s main pool on " + chain + ' and keep the position open.';
+    if (kind === 'perp') return 'Deposit $' + capital + ' of USDC as margin on ' + name + ' and open one small hedge.';
+    if (kind === 'prediction') return 'Fund $' + capital + ' and place one market position on ' + name + '.';
+    if (kind === 'curator') return 'Deposit $' + capital + ' into a ' + name + ' vault on ' + chain + ' and keep the shares.';
+    if (kind === 'stable') return 'Mint or deposit $' + capital + ' of the stable asset through ' + name + ' on ' + chain + '.';
+    if (kind === 'rwa') return "Mint $" + capital + " of the protocol's yield asset on " + chain + ' and hold it.';
+    if (kind === 'insurance') return 'Buy $' + capital + ' of cover from ' + name + ' on ' + chain + ' and keep the policy.';
+    if (kind === 'yield') return 'Deposit $' + capital + ' of USDC into ' + name + "'s highest-TVL vault on " + chain + ' and keep the shares.';
+    if (kind === 'liquid') return 'Deposit $' + capital + ' of the staking asset through ' + name + ' on ' + chain + ' and keep the receipt token.';
+    if (kind === 'bridge') return 'Bridge $' + capital + ' of USDC to ' + chain + ' through ' + name + ' and use the bridged funds in its app.';
+    if (kind === 'basis') return 'Deposit $' + capital + ' of USDC into ' + name + "'s basis strategy on " + chain + ' and keep the position open.';
+    if (kind === 'staking') return 'Stake $' + capital + ' of the staking asset through ' + name + ' on ' + chain + ' and keep the stake.';
+    if (kind === 'chain') return 'Deposit $' + capital + ' of USDC into ' + name + ' on ' + chain + ' and use its apps to keep the position active.';
+    if (kind === 'payments') return 'Route $' + capital + ' of USDC through ' + name + ' on ' + chain + ' and keep the volume flowing.';
+    if (kind === 'card') return 'Spend $' + capital + ' through ' + name + "'s card on " + chain + ' and keep the balance topped up.';
+    if (kind === 'otc') return 'Place $' + capital + ' of USDC in one OTC quote through ' + name + ' on ' + chain + '.';
+    if (kind === 'governance') return 'Deposit $' + capital + ' of USDC into ' + name + ' on ' + chain + ' and vote each week to keep the incentives flowing.';
+    if (kind === 'btc') return 'Deposit $' + capital + ' of USDC into ' + name + "'s BTC-backed position on " + chain + ' and hold it.';
+    if (kind === 'cedefi') return 'Deposit $' + capital + ' of USDC into ' + name + "'s vault on " + chain + ' and keep the position open.';
+    if (kind === 'farm') return 'Deposit $' + capital + ' of USDC into ' + name + "'s farm on " + chain + ' and keep the position open.';
     return 'Deposit $' + capital + ' of USDC into ' + name + ' on ' + chain + ' and keep the position open.';
   }
   function stepText(step) {
@@ -131,19 +179,71 @@
     if (s.length < 20) s = s + ' Hold the position and check the protocol\u2019s own page.';
     return s;
   }
+  function weeklyFor(p, kind, chain) {
+    var name = p.name;
+    if (kind === 'lend') return 'On ' + name + ', supply or borrow a little each week so the position stays active.';
+    if (kind === 'dex') return 'On ' + name + ', swap or add a little liquidity each week so the pool position stays active.';
+    if (kind === 'perp') return 'On ' + name + ', open or close one small position each week so the margin account stays active.';
+    if (kind === 'prediction') return 'On ' + name + ', place one small market position each week so the account stays active.';
+    if (kind === 'curator') return 'On ' + name + ', top up the vault a little each week so the shares keep working.';
+    if (kind === 'stable') return 'On ' + name + ', mint or move a little of the stable asset each week so the position stays active.';
+    if (kind === 'rwa') return 'On ' + name + ', top up the yield asset a little each week so the position keeps accruing.';
+    if (kind === 'insurance') return 'On ' + name + ', check the cover each week and keep the policy funded so it stays live.';
+    if (kind === 'yield') return 'On ' + name + ', compound or top up the vault a little each week so the yield keeps building.';
+    if (kind === 'liquid') return 'On ' + name + ', stake a little more each week so the receipt token balance keeps growing.';
+    if (kind === 'bridge') return 'On ' + name + ', bridge a small amount each week so the volume keeps flowing.';
+    if (kind === 'basis') return 'On ' + name + ', check the basis position each week and roll it when the funding turns against you.';
+    if (kind === 'staking') return 'On ' + name + ', stake a little more each week so the staked balance keeps growing.';
+    if (kind === 'chain') return 'On ' + name + ', use one of its apps each week so the wallet stays active on ' + chain + '.';
+    if (kind === 'payments') return 'On ' + name + ', route one payment each week so the volume keeps flowing.';
+    if (kind === 'card') return 'On ' + name + ', spend a little through the card each week and keep the balance topped up.';
+    if (kind === 'otc') return 'On ' + name + ', take one small OTC quote each week so the account stays active.';
+    if (kind === 'governance') return 'On ' + name + ', vote on one proposal each week so the incentives keep flowing.';
+    if (kind === 'btc') return 'On ' + name + ', top up the BTC-backed position a little each week so it keeps growing.';
+    if (kind === 'cedefi') return 'On ' + name + ', check the vault each week and top it up a little so the position stays active.';
+    if (kind === 'farm') return 'On ' + name + ', harvest or top up the farm a little each week so the position keeps earning.';
+    return 'Make one qualifying action each week, such as a deposit, a borrow, a swap or a vote.';
+  }
+  function exitFor(p, kind, chain) {
+    if (kind === 'lend') return 'Plan the exit before the token launches: repay any borrow, then withdraw half the supply first and the rest once the claim is confirmed.';
+    if (kind === 'dex') return 'Plan the exit before the token launches: remove half the liquidity first, then the rest once the claim is confirmed.';
+    if (kind === 'perp') return 'Plan the exit before the token launches: close the hedge first, then withdraw half the margin and the rest once the claim is confirmed.';
+    if (kind === 'prediction') return 'Plan the exit before the token launches: close the open market position first, then withdraw half and the rest once the claim is confirmed.';
+    if (kind === 'curator') return 'Plan the exit before the token launches: redeem half the vault shares first, then the rest once the claim is confirmed.';
+    if (kind === 'stable') return 'Plan the exit before the token launches: redeem half the stable asset first, then the rest once the claim is confirmed.';
+    if (kind === 'rwa') return 'Plan the exit before the token launches: redeem half the yield asset first, then the rest once the claim is confirmed.';
+    if (kind === 'insurance') return 'Plan the exit before the token launches: keep the cover until the claim is confirmed, then cancel and withdraw in two halves.';
+    if (kind === 'yield') return 'Plan the exit before the token launches: redeem half the vault shares first, then the rest once the claim is confirmed.';
+    if (kind === 'liquid') return 'Plan the exit before the token launches: redeem half the receipt token first, then the rest once the claim is confirmed.';
+    if (kind === 'bridge') return 'Plan the exit before the token launches: withdraw half the bridged funds first, then the rest once the claim is confirmed.';
+    if (kind === 'basis') return 'Plan the exit before the token launches: close half the basis position first, then the rest once the claim is confirmed.';
+    if (kind === 'staking') return 'Plan the exit before the token launches: unstake half first, then the rest once the claim is confirmed.';
+    if (kind === 'chain') return 'Plan the exit before the token launches: move half the funds off ' + chain + ' first, then the rest once the claim is confirmed.';
+    if (kind === 'payments') return 'Plan the exit before the token launches: stop routing new payments, then withdraw half first and the rest once the claim is confirmed.';
+    if (kind === 'card') return 'Plan the exit before the token launches: stop spending on the card, then withdraw half the balance first and the rest once the claim is confirmed.';
+    if (kind === 'otc') return 'Plan the exit before the token launches: close any open quote first, then withdraw half and the rest once the claim is confirmed.';
+    if (kind === 'governance') return 'Plan the exit before the token launches: stop voting, then withdraw half first and the rest once the claim is confirmed.';
+    if (kind === 'btc') return 'Plan the exit before the token launches: redeem half the BTC-backed position first, then the rest once the claim is confirmed.';
+    if (kind === 'cedefi') return 'Plan the exit before the token launches: redeem half the vault position first, then the rest once the claim is confirmed.';
+    if (kind === 'farm') return 'Plan the exit before the token launches: harvest first, then withdraw half the farm position and the rest once the claim is confirmed.';
+    return 'Plan the exit before the token launches: withdraw half the position first, then the rest once the claim is confirmed.';
+  }
   function farmSteps(p) {
     var chain = chainOf(p);
     var capital = capitalFor(p);
     var hold = holdDaysFor(p.age_days);
     var gas = gasFor(chain);
+    var kind = kindFor(p);
+    var name = p.name;
+    var token = gasTokenFor(chain);
     return [
-      { text: 'Use a fresh wallet that holds only the funds you plan to farm, and keep its seed phrase offline.', cost: 'nothing but the wallet', time: '5 minutes' },
+      { text: token === null ? 'Use a fresh wallet that holds only the funds you plan to farm, and keep its seed phrase offline.' : 'Use a fresh wallet that holds only the funds you plan to farm, and keep its seed phrase offline. Keep a little ' + token + ' in it for gas on ' + chain + '.', cost: 'nothing but the wallet', time: '5 minutes' },
       { text: actionFor(p, capital, chain), cost: '$' + capital + ' of capital and ' + gas, time: '15 minutes to set up' },
-      { text: 'Make one qualifying action each week, such as a deposit, a borrow, a swap or a vote.', cost: gas + ' a week', time: '10 minutes a week' },
+      { text: weeklyFor(p, kind, chain), cost: gas + ' a week', time: '10 minutes a week' },
       { text: 'Hold the position for at least ' + hold + ' days so the activity is counted in more than one snapshot.', cost: 'the $' + capital + ' stays in the position', time: hold + ' days' },
-      { text: 'Before you withdraw, open the protocol\u2019s own points or rewards page and claim only from the link it publishes.', cost: 'no fee to check, and never pay to claim', time: '10 minutes' },
-      { text: 'Plan the exit before the token launches: withdraw half the position first, then the rest once the claim is confirmed.', cost: gas + ' per withdrawal', time: '15 minutes' },
-      { text: 'Write the wallet, the dates and every transaction in a farm log so you can repeat the position or unwind it.', cost: 'nothing but the log', time: '5 minutes' }
+      { text: 'Before you withdraw from ' + name + ', open its own points or rewards page and claim only from the link it publishes.', cost: 'no fee to check, and never pay to claim', time: '10 minutes' },
+      { text: exitFor(p, kind, chain), cost: gas + ' per withdrawal', time: '15 minutes' },
+      { text: 'Write the wallet, the dates and every transaction for ' + name + ' on ' + chain + ' in a farm log so you can repeat the position or unwind it.', cost: 'nothing but the log', time: '5 minutes' }
     ].map(stepText);
   }
 
