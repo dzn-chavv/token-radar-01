@@ -108,6 +108,10 @@ tbody tr:last-child td { border-bottom: 0; }
 .equation > div { display: flex; justify-content: space-between; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; }
 .equation span { color: var(--muted); }
 .equation b.num { font-variant-numeric: tabular-nums; }
+.farm-summary { display: grid; gap: 8px; margin: 0 0 12px; }
+.farm-summary > div { display: flex; justify-content: space-between; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; }
+.farm-summary span { color: var(--muted); }
+.farm-summary b.num { font-variant-numeric: tabular-nums; text-align: right; }
 .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; display: grid; gap: 10px; }
 .steps li { counter-increment: step; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 11px 12px 11px 44px; position: relative; }
 .steps li::before { content: counter(step); position: absolute; left: 12px; top: 11px; width: 22px; height: 22px; border-radius: 50%; background: var(--gold); color: #14100a; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }

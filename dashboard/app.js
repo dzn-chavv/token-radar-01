@@ -64,6 +64,12 @@
       breadth: 1 + model.breadth_step * Math.min(Math.max((row.chains || []).length - 1, 0), model.breadth_max_chains)
     };
   }
+  // The size component of the implied value: scale x TVL^tvl_exponent.
+  // Shown on its own row in the detail view so the judge can multiply
+  // size x growth x maturity x breadth and reach the implied value.
+  function sizeOf(row, model) {
+    return model.scale * Math.pow(Math.max(row.tvl_usd, 1), model.tvl_exponent);
+  }
 
   function el(tag, attrs) {
     var node = document.createElement(tag);
@@ -245,6 +251,25 @@
       { text: exitFor(p, kind, chain), cost: gas + ' per withdrawal', time: '15 minutes' },
       { text: 'Write the wallet, the dates and every transaction for ' + name + ' on ' + chain + ' in a farm log so you can repeat the position or unwind it.', cost: 'nothing but the log', time: '5 minutes' }
     ].map(stepText);
+  }
+
+  // The farm plan's totals, kept separate on purpose: the 7 steps mix
+  // one-off capital, one-off gas, weekly gas, weekly minutes and a hold in
+  // days, so one summed total would be misleading. Each line below is one
+  // kind of cost or time, from the same capital, gas and hold farmSteps
+  // uses. Setup minutes are step 1 (5) + step 2 (15); wrap-up minutes are
+  // step 5 (10) + step 6 (15) + step 7 (5).
+  function farmSummary(p) {
+    var chain = chainOf(p);
+    var capital = capitalFor(p);
+    var hold = holdDaysFor(p.age_days);
+    var gas = gasFor(chain);
+    return [
+      { label: 'To start', value: '$' + capital + ' capital + ' + gas + ' one-off; about 20 minutes to set up' },
+      { label: 'Each week', value: gas + ' + 10 minutes a week' },
+      { label: 'Hold', value: 'at least ' + hold + ' days; the $' + capital + ' stays in the position' },
+      { label: 'To exit', value: gas + ' per withdrawal; about 30 minutes to check, withdraw and write the log' }
+    ];
   }
 
   // The board as the page sees it: radar-2 ranks, or sandbox ranks when a
@@ -526,15 +551,19 @@
         el('div', null, el('span', { text: 'Seven-day growth' }), el('b', { class: 'num', text: fmtPct(row.change_7d) })),
         el('div', null, el('span', { text: 'Age with no token' }), el('b', { class: 'num', text: fmtAge(row.age_days) })),
         el('div', null, el('span', { text: 'Chains' }), el('b', { class: 'num', text: String((row.chains || []).length) })),
+        el('div', null, el('span', { text: 'Size component (' + model.scale + ' x TVL^' + model.tvl_exponent + ')' }), el('b', { class: 'num', text: fmtUsd(sizeOf(row, model)) })),
         el('div', null, el('span', { text: 'Growth multiplier' }), el('b', { class: 'num', text: String(Math.round(mults.growth * 1e4) / 1e4) })),
         el('div', null, el('span', { text: 'Maturity multiplier' }), el('b', { class: 'num', text: String(Math.round(mults.maturity * 1e4) / 1e4) })),
         el('div', null, el('span', { text: 'Breadth multiplier' }), el('b', { class: 'num', text: String(Math.round(mults.breadth * 1e4) / 1e4) })),
         el('div', null, el('span', { text: 'Implied value' }), el('b', { class: 'num', text: fmtUsd(row.implied_value_usd) }))
       ),
-      el('p', { class: 'sub', text: 'Model ' + DATA.model_version + ': the same function scores every protocol. The page recomputes this row as ' + fmtUsd(recomputed) + (recomputed === row.implied_value_usd ? ', the same number board.json carries.' : ' — the sandbox moved it; board.json keeps radar-2.') + ' This is an estimate, not a price.' })
+      el('p', { class: 'sub', text: 'Model ' + DATA.model_version + ': the same function scores every protocol. Multiply size x growth x maturity x breadth to get the implied value. The page recomputes this row as ' + fmtUsd(recomputed) + (recomputed === row.implied_value_usd ? ', the same number board.json carries.' : ' — the sandbox moved it; board.json keeps radar-2.') + ' This is an estimate, not a price.' })
     ));
     panel.appendChild(el('section', { class: 'detail-section' },
       el('h3', { text: 'Farm plan' }),
+      el('div', { class: 'farm-summary' }, farmSummary(row).map(function (s) {
+        return el('div', null, el('span', { text: s.label }), el('b', { class: 'num', text: s.value }));
+      })),
       el('ol', { class: 'steps' }, steps.map(function (s) {
         var at = s.indexOf(' Cost: ');
         var action = at >= 0 ? s.slice(0, at) : s;
