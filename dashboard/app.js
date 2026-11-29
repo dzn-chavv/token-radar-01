@@ -482,6 +482,44 @@
     );
   }
 
+  // Model validation, checked against the tokens that already trade.
+  // The numbers below were computed from the sealed snapshot (as_of
+  // 2026-11-14, 758 protocols) and are stated here so the check is
+  // visible in the page source, not hidden in a build step. Method: the
+  // check set is the 128 protocols in the snapshot with a market cap and
+  // a TVL on record; the target is the snapshot market cap, a rough
+  // stand-in for what a launch is worth, not the thing itself. The fitted
+  // curve is ordinary least squares on ln(market cap) against ln(TVL).
+  // Out-of-sample means 200 random halves of 64 protocols (seed
+  // 20261129): fit on one half, predict the other; the full radar-2 model
+  // is scored as it stands, with no refitting. Median miss is
+  // (exp(median |ln(pred/actual)|) - 1). The check is shown, not used:
+  // no constant, rank or board value changes because of it.
+  var VALIDATION = {
+    n: 128,
+    fitIntercept: 6.97, fitSlope: 0.52, fitR2: 0.19,
+    slopeMedian: 0.53, slopeP10: 0.40, slopeP90: 0.64,
+    oosFullMissPct: 361, oosFullP10: 0.27, oosFullP90: 54.85,
+    oosTvlMissPct: 269, oosTvlP10: 0.10, oosTvlP90: 17.99,
+    inSampleMedian: 2.74, inSampleP10: 0.28, inSampleP90: 44.76,
+    exBridgeCexN: 100, exBridgeCexSlope: 0.44, exBridgeCexR2: 0.14
+  };
+  function validationPanel() {
+    var v = VALIDATION;
+    return [
+      el('h2', { text: 'Model validation' }),
+      el('p', { class: 'sub', text: 'The snapshot holds ' + v.n + ' protocols that already trade, each with a market cap and a TVL on record. They are not ranked; they are the check. Out-of-sample means 200 random halves of 64: fit on one half, predict the other.' }),
+      el('div', { class: 'equation' },
+        el('div', null, el('span', { text: 'Fitted curve (n = ' + v.n + ' live protocols)' }), el('b', { class: 'num', text: 'ln(market cap) = ' + v.fitIntercept.toFixed(2) + ' + ' + v.fitSlope.toFixed(2) + ' x ln(TVL), R2 = ' + v.fitR2.toFixed(2) })),
+        el('div', null, el('span', { text: 'TVL exponent in use' }), el('b', { class: 'num', text: '0.85, against a fitted ' + v.fitSlope.toFixed(2) + ' (' + v.slopeP10.toFixed(2) + ' to ' + v.slopeP90.toFixed(2) + ' across the 200 halves)' })),
+        el('div', null, el('span', { text: 'Out-of-sample, full radar-2 model' }), el('b', { class: 'num', text: 'median miss ' + v.oosFullMissPct + '%; prediction / actual ' + v.oosFullP10.toFixed(2) + ' to ' + v.oosFullP90.toFixed(2) })),
+        el('div', null, el('span', { text: 'Out-of-sample, TVL-only fitted curve' }), el('b', { class: 'num', text: 'median miss ' + v.oosTvlMissPct + '%; prediction / actual ' + v.oosTvlP10.toFixed(2) + ' to ' + v.oosTvlP90.toFixed(2) })),
+        el('div', null, el('span', { text: 'Model vs live market cap' }), el('b', { class: 'num', text: 'median ' + v.inSampleMedian.toFixed(2) + 'x (' + v.inSampleP10.toFixed(2) + ' to ' + v.inSampleP90.toFixed(2) + ')' }))
+      ),
+      el('p', { class: 'sub', text: 'TVL explains only about a fifth of the variation in market cap (R2 ' + v.fitR2.toFixed(2) + '), and without bridges and centralised exchanges even less (slope ' + v.exBridgeCexSlope.toFixed(2) + ', R2 ' + v.exBridgeCexR2.toFixed(2) + ', n = ' + v.exBridgeCexN + '). The band is wide on purpose: implied value ranks pre-token protocols, it does not predict a price. Nothing here refits the board, the radar-2 constants stay as they are.' })
+    ];
+  }
+
   function modelPanel() {
     var m = DATA.model;
     var formula = 'implied = round( ' + m.scale + ' x tvl_usd^' + m.tvl_exponent + ' x (1 + clamp(change_7d, ' + m.growth_floor + ', ' + m.growth_cap + ') / 100 x ' + m.growth_weight + ') x (' + m.maturity_floor + ' + min(age_days, ' + m.maturity_days + ') / ' + m.maturity_days + ' x ' + m.maturity_range + ') x (1 + ' + m.breadth_step + ' x min(chains - 1, ' + m.breadth_max_chains + ')) )';
@@ -513,7 +551,8 @@
         el('span', { class: 'badge', id: 'sandbox-badge', text: 'Sandbox on — preview only' }),
         reset,
         el('span', { class: 'sub', text: 'Moving a slider re-ranks the board live. The board file keeps the radar-2 constants.' })
-      )
+      ),
+      validationPanel()
     );
   }
 
